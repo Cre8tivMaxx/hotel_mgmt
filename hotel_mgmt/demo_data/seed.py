@@ -30,13 +30,11 @@ def run():
 
     with frappe.cache.lock("hotel_mgmt:demo_seed", timeout=180, blocking_timeout=5):
         settings = frappe.get_single("Hotel Settings")
-        if not (settings.hotel_company and settings.default_room_item and settings.walk_in_customer):
-            frappe.throw(_("Configure the hotel company, room-night item and walk-in customer first."))
+        if not (settings.hotel_company and settings.default_room_item):
+            frappe.throw(_("Configure the hotel company and room-night item first."))
         if get_workflow_name("Reservation") != "Reservation":
             frappe.throw(_("Enable the standard Reservation workflow before loading the hotel demonstration."))
-        defaults = frappe.get_doc("Customer", settings.walk_in_customer)
-        if not (defaults.customer_group and defaults.territory):
-            frappe.throw(_("The configured walk-in customer needs a customer group and territory."))
+        defaults = _customer_defaults(settings.walk_in_customer)
 
         asset_directory = Path(frappe.get_app_path("hotel_mgmt", "public", "images", "hotel-demo"))
         if any(not (asset_directory / stay[2]).is_file() for stay in STAYS):
@@ -91,6 +89,23 @@ def _get_room(number, template):
     }).insert().name
 
 
+def _customer_defaults(walk_in_customer):
+    walk_in = (
+        frappe.db.get_value(
+            "Customer", walk_in_customer, ["customer_group", "territory"], as_dict=True,
+        ) if walk_in_customer else None
+    ) or {}
+    selling = frappe.get_single("Selling Settings")
+    return {
+        fieldname: walk_in.get(fieldname) or selling.get(fieldname)
+        or frappe.db.get_value(doctype, {"is_group": 0}, "name", order_by="name asc")
+        for fieldname, doctype in (
+            ("customer_group", "Customer Group"),
+            ("territory", "Territory"),
+        )
+    }
+
+
 def _get_customer(number, guest, portrait, defaults):
     display_name = f"[{DEMO_PREFIX}-{number}] {guest}"
     existing = frappe.db.get_value("Customer", {"customer_name": display_name})
@@ -103,8 +118,7 @@ def _get_customer(number, guest, portrait, defaults):
         # The app derives Customer Name from its guest name fields during validation.
         "custom_first_name": display_name,
         "customer_type": "Individual",
-        "customer_group": defaults.customer_group,
-        "territory": defaults.territory,
+        **defaults,
         "image": f"/assets/hotel_mgmt/images/hotel-demo/{portrait}",
     }).insert().name
 
