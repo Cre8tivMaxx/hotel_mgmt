@@ -14,6 +14,10 @@ function active_restaurant_stay_filters(room) {
 
 frappe.ui.form.on("Restaurant Order", {
     setup(frm) {
+        // The server removes this order's charge rows when the order is cancelled.
+        frm.ignore_doctypes_on_cancel_all = [
+            ...new Set([...(frm.ignore_doctypes_on_cancel_all || []), "Reservation"]),
+        ];
         frm.set_query("reservation", () => ({
             filters: active_restaurant_stay_filters(frm.doc.room || ""),
         }));
