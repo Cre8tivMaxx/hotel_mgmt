@@ -82,11 +82,13 @@ jobs:
           sudo apt-get install -y mariadb-client
 
       - name: Setup
+        env:
+          MARIADB_CONTAINER: ${{ job.services.mariadb.id }}
         run: |
           pip install frappe-bench
           bench init --frappe-branch v15.108.0 --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
-          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
-          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+          docker exec "$MARIADB_CONTAINER" mariadb -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
+          docker exec "$MARIADB_CONTAINER" mariadb -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
 
       - name: Install
         working-directory: /home/runner/frappe-bench
