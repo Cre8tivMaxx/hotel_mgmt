@@ -90,15 +90,6 @@
     gap: 12px;
 }
 
-.hotel-availability__occupancy-caption {
-    display: grid;
-    gap: 4px;
-}
-
-.hotel-availability__occupancy-caption small {
-    color: #d5e5ed;
-}
-
 .hotel-availability__occupancy-ring {
     display: grid;
     flex: 0 0 100px;

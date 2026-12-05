@@ -71,9 +71,6 @@
         const inService = occupied + totals.ready + totals.cleaning;
         const occupancyRatio = inService ? occupied / inService : 0;
         const occupancy = inService ? percent.format(occupancyRatio) : "—";
-        const occupancyDetail = inService
-            ? __("{0} occupied of {1} rooms in service", [count(occupied), count(inService)])
-            : __("No rooms in service");
 
         const board =
             host.querySelector(".hotel-availability") || document.createElement("section");
@@ -86,10 +83,7 @@
 					<p dir="auto">${label(__("Room availability · {0}", [range]))}</p>
 				</div>
 				<div class="hotel-availability__occupancy" aria-live="polite">
-					<div class="hotel-availability__occupancy-caption">
-						<span>${label(__("Occupancy now"))}</span>
-						<small>${label(occupancyDetail)}</small>
-					</div>
+					<span>${label(__("Occupancy now"))}</span>
 					<strong class="hotel-availability__occupancy-ring" style="--occupancy-fill: ${
                         occupancyRatio * 100
                     }%">
