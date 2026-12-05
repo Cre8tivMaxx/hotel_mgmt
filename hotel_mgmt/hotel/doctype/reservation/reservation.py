@@ -10,6 +10,7 @@ from hotel_mgmt.availability import READY, has_in_house_guest, occupied_periods,
 from hotel_mgmt.utils import create_housekeeping, get_reservation_invoice, set_room_fields
 
 CANCEL_RESERVATION_ACTION = "Cancel Reservation"
+RESTAURANT_CHARGE_SYNC = object()
 
 WORKFLOW_STATUSES = {
     "Pending": "Draft",
@@ -29,6 +30,8 @@ def reservation_status(doc):
 
 class Reservation(Document):
     def validate(self):
+        if self._charge_details(restaurant_orders_only=True):
+            frappe.throw(_("Use Restaurant Order to add restaurant charges to a reservation."))
         if self.docstatus == 1:
             self.status = WORKFLOW_STATUSES.get(self.workflow_state, "Confirmed")
         self._validate_stay()
@@ -44,6 +47,11 @@ class Reservation(Document):
             if (old_status, self.status) not in (("Confirmed", "Checked-in"), ("Checked-in", "Checked-out")):
                 frappe.throw(_("This change of reservation status is not allowed."))
             self._validate_room()
+        if (
+            self.flags.restaurant_charge_sync is not RESTAURANT_CHARGE_SYNC
+            and self._charge_details(restaurant_orders_only=True) != old._charge_details(restaurant_orders_only=True)
+        ):
+            frappe.throw(_("Change restaurant charges on their Restaurant Order."))
         if self._charge_details() != old._charge_details() and get_reservation_invoice(self.name, for_update=True):
             frappe.throw(_("Cancel or delete the existing invoice before changing the reservation charges."))
         self._calculate_totals()
@@ -82,9 +90,12 @@ class Reservation(Document):
 
         self._calculate_totals()
 
-    def _charge_details(self):
-        return [(row.item_code, row.description, flt(row.qty), flt(row.rate))
-                for row in self.get("reservation_charge")]
+    def _charge_details(self, *, restaurant_orders_only=False):
+        return [
+            (row.restaurant_order, row.item_code, row.description, flt(row.qty), flt(row.rate))
+            for row in self.get("reservation_charge")
+            if not restaurant_orders_only or row.restaurant_order
+        ]
 
     def _calculate_totals(self):
         if flt(self.nightly_rate) < 0:

@@ -48,3 +48,5 @@ app_include_css = [
 
 # Doctype JS (custom listview indicators)
 doctype_js = {"Room": "public/js/room_indicator.js"}
+
+page_js = {"point-of-sale": "public/js/restaurant_pos.js"}
