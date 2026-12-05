@@ -27,6 +27,16 @@ The reservation covers one room. For a walk-in, enter the guest's name and confi
 
 Run `bench --site <site> migrate` on a test site first. Check current reservations, front desk roles, and invoice settings before rollout. Previously created invoices without a Hotel Reservation link require manual reconciliation before using the invoice action for those stays. Existing reservations keep their record names. For testing, create a few new rooms and future reservations manually. The repository's old demo records are kept under `hotel_mgmt/demo_data`.
 
+### Hotel demonstration data
+
+Run from the bench that hosts the `hotel` test site after configuring Hotel Settings and creating at least one active room. The command uses the standard Reservation workflow.
+
+```bash
+bench --site hotel execute hotel_mgmt.demo_data.seed.run
+```
+
+The command creates four fictional customers with generated portraits and dedicated rooms numbered `HOTEL-DEMO-101` through `HOTEL-DEMO-104`. It uses the current site date to create a checked-in stay, a future confirmed reservation, a completed stay with a housekeeping task and draft invoice, and a draft reservation. Review the results in **Customer**, **Room Image View**, **Reservation**, **Availability**, and **Housekeeping**. Running the command again returns the existing records and preserves changes made during the demonstration.
+
 ### Contributing
 
 This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
