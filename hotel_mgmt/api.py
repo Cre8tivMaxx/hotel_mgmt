@@ -1,9 +1,9 @@
 import frappe
 from frappe import _
-from frappe.model.workflow import apply_workflow, get_workflow_name
+from frappe.model.workflow import apply_workflow, get_transitions, get_workflow_name
 from frappe.utils import add_days, flt, getdate, nowdate
 
-from hotel_mgmt.hotel.doctype.reservation.reservation import reservation_status
+from hotel_mgmt.hotel.doctype.reservation.reservation import CANCEL_RESERVATION_ACTION, reservation_status
 from hotel_mgmt.utils import get_reservation_invoice
 
 
@@ -51,7 +51,10 @@ def make_sales_invoice(reservation: str):
 
     frappe.has_permission("Sales Invoice", "create", throw=True)
     settings = frappe.get_cached_doc("Hotel Settings")
-    customer = res.customer or settings.walk_in_customer
+    customer = res.customer
+    if not customer and res.guest_profile:
+        customer = frappe.db.get_value("Guest Profile", res.guest_profile, "erpnext_customer")
+    customer = customer or settings.walk_in_customer
     if not customer or not settings.hotel_company:
         frappe.throw(_("Set the hotel company and select a customer or configure a walk-in customer."))
 
@@ -129,7 +132,9 @@ def release_allotments():
         for r in reservations:
             res = frappe.get_doc("Reservation", r.name, for_update=True)
             if res.status == "Confirmed" and res.docstatus == 1:
-                apply_workflow(res.as_dict(), "Reject")
+                actions = {transition["action"] for transition in get_transitions(res)}
+                action = CANCEL_RESERVATION_ACTION if CANCEL_RESERVATION_ACTION in actions else "Reject"
+                apply_workflow(res.as_dict(), action)
 
 
 # ---------- Auto Expire Hotel Contracts ----------

@@ -9,6 +9,8 @@ from frappe.utils import flt, getdate, now_datetime, nowdate
 from hotel_mgmt.availability import READY, has_in_house_guest, occupied_periods, room_is_blocked
 from hotel_mgmt.utils import create_housekeeping, get_reservation_invoice, set_room_fields
 
+CANCEL_RESERVATION_ACTION = "Cancel Reservation"
+
 WORKFLOW_STATUSES = {
     "Pending": "Draft",
     "Confirmed": "Confirmed",
@@ -16,6 +18,7 @@ WORKFLOW_STATUSES = {
     "Check in": "Checked-in",
     "Checked Out": "Checked-out",
     "Check out": "Checked-out",
+    "Cancelled": "Cancelled",
     "Rejected": "Cancelled",
 }
 
