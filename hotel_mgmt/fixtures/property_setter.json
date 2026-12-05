@@ -397,7 +397,7 @@
   "property": "title_field",
   "property_type": "Data",
   "row_name": null,
-  "value": ""
+  "value": "room_number"
  },
  {
   "default_value": null,
