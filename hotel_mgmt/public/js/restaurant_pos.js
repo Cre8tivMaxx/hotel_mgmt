@@ -8,7 +8,8 @@
         load.call(this, wrapper);
         if (!frappe.model.can_create("Restaurant Order")) return;
 
-        wrapper.page.add_inner_button(__("Charge to Room"), () => {
+        // ERPNext rebuilds the menu and inner toolbar when the POS shift loads.
+        wrapper.page.set_secondary_action(__("Charge to Room"), () => {
             if (wrapper.pos?.frm?.doc?.items?.length) {
                 frappe.msgprint(
                     __(
