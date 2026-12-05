@@ -41,7 +41,10 @@ scheduler_events = {
 # Include JS & CSS
 app_include_js = ["public/js/guest_profile.js", "public/js/hotel.js"]
 
-app_include_css = ["/assets/hotel_mgmt/css/dashboard.css"]
+app_include_css = [
+    "/assets/hotel_mgmt/css/dashboard.css",
+    "/assets/hotel_mgmt/css/availability.css",
+]
 
 # Doctype JS (custom listview indicators)
 doctype_js = {"Room": "public/js/room_indicator.js"}

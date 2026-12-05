@@ -3,13 +3,14 @@
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, formatdate, getdate
+from frappe.utils import add_days, cint, formatdate, getdate, nowdate
 
-from hotel_mgmt.availability import occupied_periods, room_is_blocked
+from hotel_mgmt.availability import READY, occupied_periods, overdue_rooms, room_is_blocked
 
 
 def execute(filters=None):
     filters = frappe._dict(filters or {})
+    today = getdate(nowdate())
     start = getdate(filters.start_date)
     days = cint(filters.days) if filters.days is not None else 7
     if not 1 <= days <= 31:
@@ -35,20 +36,27 @@ def execute(filters=None):
     rooms = frappe.get_list(
         "Room",
         filters=room_filters,
-        fields=["name", "room_type", "status", "clean_status", "active", "out_of_service", "out_of_order"],
+        fields=["name", "room_number", "room_type", "status", "clean_status", "active", "out_of_service", "out_of_order"],
         order_by="building, floor, room_number, name",
         limit_page_length=0,
     )
+    room_names = [room.name for room in rooms]
+    overdue = overdue_rooms(room_names, today)
     booked = {}
-    for stay in occupied_periods([room.name for room in rooms], start, end):
+    for stay in occupied_periods(room_names, start, end):
         booked.setdefault(stay.room, set()).update(
             night for night in nights if stay.check_in_date <= night < stay.check_out_date
         )
 
     rows = []
     for room in rooms:
+        blocked = room_is_blocked(room)
+        is_overdue = room.name in overdue
+        state = desk_status(room, blocked, is_overdue)
         row = {
             "room": room.name,
+            "room_number": room.room_number,
+            "desk_status": state,
             "room_type": room.room_type,
             "room_status": _(room.status) if room.status else "",
             "clean_status": _(room.clean_status) if room.clean_status else "",
@@ -56,13 +64,29 @@ def execute(filters=None):
         reserved = booked.get(room.name, set())
         for night in nights:
             status = "Available"
-            if room_is_blocked(room):
+            if blocked:
                 status = "Unavailable"
             elif night in reserved:
                 status = "Booked"
+            elif night == today and state == "overdue":
+                status = "Departure overdue"
+            elif night == today and state == "cleaning":
+                status = "Needs cleaning"
             row[nightly_field(night)] = _(status)
         rows.append(row)
     return columns, rows
+
+
+def desk_status(room, blocked, is_overdue):
+    if blocked:
+        return "blocked"
+    if is_overdue:
+        return "overdue"
+    if room.status == "Occupied":
+        return "occupied"
+    if room.clean_status not in READY or room.status in ("Dirty", "Pickup"):
+        return "cleaning"
+    return "ready"
 
 
 def nightly_field(night):

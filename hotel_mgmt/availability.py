@@ -52,3 +52,19 @@ def has_in_house_guest(room, exclude="", *, for_update=False):
         """ + (" FOR UPDATE" if for_update else ""),
         {"room": room, "exclude": exclude, "states": CHECKED_IN},
     ))
+
+
+def overdue_rooms(rooms, today):
+    if not rooms:
+        return set()
+    records = frappe.db.sql(
+        """
+        SELECT DISTINCT room
+        FROM `tabReservation`
+        WHERE room IN %(rooms)s AND docstatus = 1
+          AND (status IN %(states)s OR workflow_state IN %(states)s)
+          AND check_out_date < %(today)s
+        """,
+        {"rooms": tuple(rooms), "states": CHECKED_IN, "today": today},
+    )
+    return {room for room, in records}
