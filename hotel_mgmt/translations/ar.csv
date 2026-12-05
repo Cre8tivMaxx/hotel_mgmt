@@ -25,3 +25,6 @@ Status now,الحالة الآن
 {0} of {1} rooms,{0} من {1} غرفة
 No rooms match these filters.,لا توجد غرف مطابقة لهذه الفلاتر.
 Standard table,الجدول القياسي
+Occupancy now,نسبة الإشغال الآن
+{0} occupied of {1} rooms in service,{0} مشغولة من أصل {1} غرفة قابلة للتشغيل
+No rooms in service,لا توجد غرف قابلة للتشغيل

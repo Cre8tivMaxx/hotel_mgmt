@@ -27,6 +27,10 @@
     const escape = (value) => frappe.utils.escape_html(String(value ?? ""));
     const label = (value) => escape(value);
     const count = (value) => new Intl.NumberFormat().format(value);
+    const percent = new Intl.NumberFormat(undefined, {
+        style: "percent",
+        maximumFractionDigits: 1,
+    });
 
     function renderBoard(report) {
         const host = report.$report[0];
@@ -63,6 +67,13 @@
             if (roomStates[row.desk_status]) totals[row.desk_status]++;
         }
 
+        const occupied = totals.occupied + totals.overdue;
+        const inService = occupied + totals.ready + totals.cleaning;
+        const occupancy = inService ? percent.format(occupied / inService) : "—";
+        const occupancyDetail = inService
+            ? __("{0} occupied of {1} rooms in service", [count(occupied), count(inService)])
+            : __("No rooms in service");
+
         const board =
             host.querySelector(".hotel-availability") || document.createElement("section");
         board.className = "hotel-availability";
@@ -72,6 +83,11 @@
 				<div>
 					<h2>${label(__("Hotel operations"))}</h2>
 					<p dir="auto">${label(__("Room availability · {0}", [range]))}</p>
+				</div>
+				<div class="hotel-availability__occupancy" aria-live="polite">
+					<span>${label(__("Occupancy now"))}</span>
+					<strong><bdi>${label(occupancy)}</bdi></strong>
+					<small>${label(occupancyDetail)}</small>
 				</div>
 				<nav aria-label="${label(__("Hotel records"))}">
 					<a href="/app/reservation">${label(__("Reservations"))}</a>
