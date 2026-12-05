@@ -32,12 +32,21 @@
         maximumFractionDigits: 1,
     });
 
+    function roomCode(room) {
+        const name = room.room || room.room_number || "";
+        // Generated Room names append the room type, which the calendar displays separately.
+        const suffix = `-${room.room_type}`;
+        return room.room_type && name.length > suffix.length && name.endsWith(suffix)
+            ? name.slice(0, -suffix.length)
+            : name;
+    }
+
     function renderBoard(report) {
         const host = report.$report[0];
         const columns = (report.raw_data?.columns || []).filter((column) =>
             /^night_\d{4}_\d{2}_\d{2}$/.test(column.fieldname)
         );
-        const rows = report.raw_data?.result || [];
+        const rows = (report.raw_data?.result || []).map((room) => ({ ...room, code: roomCode(room) }));
         if (!columns.length || view.standard) {
             host.classList.remove("hotel-availability-enabled");
             host.querySelector(".hotel-availability")?.remove();
@@ -171,7 +180,7 @@
                 (room) =>
                     (view.status === "all" || room.desk_status === view.status) &&
                     (!query ||
-                        [room.room_number, room.room, room.room_type].some((value) =>
+                        [room.code, room.room_number, room.room, room.room_type].some((value) =>
                             String(value ?? "")
                                 .toLocaleLowerCase()
                                 .includes(query)
@@ -191,7 +200,7 @@
 				<tr>
 					<th scope="row" class="hotel-availability__room">
 						<a href="/app/room/${encodeURIComponent(room.room)}" title="${escape(room.room)}"><bdi>${escape(
-                            room.room_number || room.room
+                            room.code
                         )}</bdi></a>
 						<span title="${escape(room.room_type)}">${escape(room.room_type)}</span>
 					</th>
