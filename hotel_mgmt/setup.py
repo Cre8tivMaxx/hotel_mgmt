@@ -1,7 +1,7 @@
 import frappe
 from frappe.model.workflow import get_workflow_name
 
-from hotel_mgmt.hotel.doctype.reservation.reservation import WORKFLOW_STATUSES
+from hotel_mgmt.hotel.doctype.reservation.reservation import CANCEL_RESERVATION_ACTION, WORKFLOW_STATUSES
 
 OBSOLETE_SETTERS = (
     "Reservation-main-autoname",
@@ -19,11 +19,11 @@ def ensure_workflow_dependencies():
 
     for field, doctype, values in (
         ("workflow_state_name", "Workflow State", (
-            "Pending", "Confirmed", "Checked In", "Checked Out", "Rejected",
+            "Pending", "Confirmed", "Checked In", "Checked Out", "Cancelled", "Rejected",
             "Check in", "Check out", "Reviewed", "Approved",
         )),
         ("workflow_action_name", "Workflow Action Master", (
-            "Confirm", "Checked In", "Check in", "Check out", "Reject", "Review", "Approve",
+            "Confirm", "Checked In", "Check in", "Check out", CANCEL_RESERVATION_ACTION, "Reject", "Review", "Approve",
         )),
     ):
         for value in values:
@@ -44,7 +44,7 @@ def migrate_reservations():
         "Confirmed": "Confirmed",
         "Checked-in": "Checked In",
         "Checked-out": "Checked Out",
-        "Cancelled": "Rejected",
+        "Cancelled": "Cancelled",
     }
     for row in frappe.get_all("Reservation", fields=["name", "status", "docstatus", "workflow_state"]):
         if row.docstatus == 2:

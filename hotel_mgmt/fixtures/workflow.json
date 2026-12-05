@@ -34,7 +34,7 @@
     "send_email": 0
    },
    {
-    "state": "Rejected",
+    "state": "Cancelled",
     "doc_status": "2",
     "allow_edit": "Front Desk",
     "send_email": 0
@@ -57,8 +57,8 @@
    },
    {
     "state": "Confirmed",
-    "action": "Reject",
-    "next_state": "Rejected",
+    "action": "Cancel Reservation",
+    "next_state": "Cancelled",
     "allowed": "Front Desk",
     "allow_self_approval": 1
    },

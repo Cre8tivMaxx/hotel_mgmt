@@ -18,10 +18,10 @@ bench --site <site> install-app hotel_mgmt
 2. Set the ERPNext company, the room-night service item and (optionally) the walk-in customer in **Hotel Settings**. Enter room rates in that company's currency.
 3. Create room types with base rates, then create rooms. A room-specific rate overrides the base rate when the reservation has no manually entered rate.
 4. Use **Front Desk → Availability** to find rooms for the stay. Save and confirm the reservation to block those nights. Check-out day is available for a new arrival. The **Room Status Now** and **Cleaning Status Now** columns show the current operational state.
-5. At arrival, use **Checked In**. At departure, use **Check out**. Completing the generated housekeeping record with **Clean** or **Inspected** makes the room ready again.
+5. Use **Cancel Reservation** to release a confirmed booking before arrival. Users need both the workflow role and the effective **Cancel** permission for Reservation. At arrival, use **Checked In**. At departure, use **Check out**. Completing the generated housekeeping record with **Clean** or **Inspected** makes the room ready again.
 6. Open or create the draft **Sales Invoice** from the checked-out reservation. Review taxes and submit the invoice, then use ERPNext **Payment Entry** to record collections. Reopening the reservation action returns the existing invoice while it is active.
 
-The reservation covers one room. For a walk-in, enter the guest's name and confirm a new booking for the arrival date. A walk-in customer is a billing fallback. A named customer is preferable for outstanding balances.
+The reservation covers one room. For a walk-in, enter the guest's name and confirm a new booking for the arrival date. Billing uses the customer on the reservation, then the ERPNext customer linked to the guest profile, then the configured walk-in customer. A named customer is preferable for outstanding balances.
 
 ### Upgrade
 
