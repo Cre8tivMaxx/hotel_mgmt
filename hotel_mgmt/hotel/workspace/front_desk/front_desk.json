@@ -1,13 +1,8 @@
 {
  "charts": [],
- "content": "[{\"id\":\"eMVmZ6UNwm\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Front desk\",\"col\":12}},{\"id\":\"WU4F-HUcIQ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Reservation\",\"col\":3}},{\"id\":\"nWd2KJPW8l\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Room\",\"col\":3}},{\"id\":\"snrzfbFr5Y\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer\",\"col\":3}},{\"id\":\"SHJKakmLLf\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Room Type\",\"col\":3}},{\"id\":\"MpqLeZBBTG\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Details</b></span>\",\"col\":12}}]",
+ "content": "[{\"id\":\"hotel-housekeeping\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Housekeeping\",\"col\":3}},{\"id\":\"hotel-availability\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Availability\",\"col\":3}},{\"id\":\"WU4F-HUcIQ\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Reservation\",\"col\":3}},{\"id\":\"nWd2KJPW8l\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Room\",\"col\":3}},{\"id\":\"snrzfbFr5Y\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer\",\"col\":3}},{\"id\":\"SHJKakmLLf\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Room Type\",\"col\":3}}]",
  "creation": "2025-09-19 16:00:30.208097",
- "custom_blocks": [
-  {
-   "custom_block_name": "Front desk",
-   "label": "Front desk"
-  }
- ],
+ "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
  "for_user": "",
@@ -251,6 +246,18 @@
    "label": "Customer",
    "link_to": "Customer",
    "type": "DocType"
+  },
+  {
+   "label": "Availability",
+   "link_to": "Availability",
+   "type": "Report",
+   "doc_view": ""
+  },
+  {
+   "label": "Housekeeping",
+   "link_to": "Housekeeping",
+   "type": "DocType",
+   "doc_view": "List"
   }
  ],
  "title": "Front Desk"

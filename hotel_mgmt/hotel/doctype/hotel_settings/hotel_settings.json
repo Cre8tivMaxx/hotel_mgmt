@@ -5,12 +5,41 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "section_break_ved0"
+  "section_break_ved0",
+  "hotel_company",
+  "default_room_item",
+  "walk_in_customer",
+  "hotel_warehouse"
  ],
  "fields": [
   {
    "fieldname": "section_break_ved0",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Hotel Billing"
+  },
+  {
+   "fieldname": "hotel_company",
+   "fieldtype": "Link",
+   "label": "Hotel Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "default_room_item",
+   "fieldtype": "Link",
+   "label": "Room Night Service Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "walk_in_customer",
+   "fieldtype": "Link",
+   "label": "Walk-in Customer",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "hotel_warehouse",
+   "fieldtype": "Link",
+   "label": "Default Warehouse for Extra Charges",
+   "options": "Warehouse"
   }
  ],
  "grid_page_length": 50,
@@ -38,5 +67,6 @@
  "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "issingle": 1
 }

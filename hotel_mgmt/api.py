@@ -1,107 +1,101 @@
 import frappe
 from frappe import _
-from frappe.utils import add_days, getdate, now_datetime, nowdate
+from frappe.model.workflow import apply_workflow, get_workflow_name
+from frappe.utils import add_days, flt, getdate, nowdate
 
-from hotel_mgmt.utils import create_housekeeping, set_room_fields
+from hotel_mgmt.hotel.doctype.reservation.reservation import reservation_status
+from hotel_mgmt.utils import get_reservation_invoice
 
 
-# ---------- Actions callable from UI ----------
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def check_in(reservation: str):
-    frappe.has_permission("Reservation", "write", reservation, throw=True)
-    res = frappe.get_doc("Reservation", reservation)
+    res = frappe.get_doc("Reservation", reservation, for_update=True)
+    res.check_permission("write")
+    if res.docstatus != 1 or reservation_status(res) != "Confirmed":
+        frappe.throw(_("Only a confirmed reservation can be checked in."))
 
-    if res.status != "Confirmed":
-        frappe.throw(_("Reservation must be Confirmed to check in. Current status: {0}").format(res.status))
-
-    # Uses db_set to bypass controller save — room update and housekeeping
-    # creation are handled here directly because after_save guards on
-    # has_value_changed("status") which db_set does not trigger.
-    res.db_set("status", "Checked-in")
-
-    if res.room:
-        set_room_fields(
-            res.room,
-            {
-                "status": "Occupied",
-                "last_housekeeping_update": now_datetime(),
-            },
-        )
-        create_housekeeping(res.room, "Dirty", "Scheduled", res.check_out_date)
-
+    if get_workflow_name("Reservation"):
+        apply_workflow(res.as_dict(), "Checked In")
+    else:
+        res.status = "Checked-in"
+        res.save()
     return "Checked-in"
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
+def check_out(reservation: str):
+    res = frappe.get_doc("Reservation", reservation, for_update=True)
+    res.check_permission("write")
+    if res.docstatus != 1 or reservation_status(res) != "Checked-in":
+        frappe.throw(_("Only a checked-in reservation can be checked out."))
+
+    if get_workflow_name("Reservation"):
+        apply_workflow(res.as_dict(), "Check out")
+    else:
+        res.status = "Checked-out"
+        res.save()
+    return "Checked-out"
+
+
+@frappe.whitelist(methods=["POST"])
 def make_sales_invoice(reservation: str):
+    res = frappe.get_doc("Reservation", reservation, for_update=True)
+    res.check_permission("read")
+    if res.docstatus != 1 or reservation_status(res) != "Checked-out":
+        frappe.throw(_("Check out the reservation before preparing its invoice."))
+
+    existing_invoice = get_reservation_invoice(res.name, for_update=True)
+    if existing_invoice:
+        frappe.get_doc("Sales Invoice", existing_invoice).check_permission("read")
+        return existing_invoice
+
     frappe.has_permission("Sales Invoice", "create", throw=True)
-
-    settings = frappe.get_single("Hotel Settings")
-    res = frappe.get_doc("Reservation", reservation)
+    settings = frappe.get_cached_doc("Hotel Settings")
     customer = res.customer or settings.walk_in_customer
-    if not customer:
-        frappe.throw(_("Set a Customer or configure Walk-in Customer in Hotel Settings."))
+    if not customer or not settings.hotel_company:
+        frappe.throw(_("Set the hotel company and select a customer or configure a walk-in customer."))
 
-    si = frappe.new_doc("Sales Invoice")
-    si.customer = customer
-    si.set_posting_time = 1
+    invoice = frappe.new_doc("Sales Invoice")
+    invoice.company = settings.hotel_company
+    invoice.currency = frappe.get_cached_value("Company", settings.hotel_company, "default_currency")
+    invoice.customer = customer
+    invoice.custom_hotel_reservation = res.name
 
-    for d in res.get("reservation_charge") or []:
-        si.append(
-            "items",
-            {
-                "item_code": d.item_code,
-                "description": d.description,
-                "qty": d.qty or 1,
-                "rate": d.rate,
-                "warehouse": settings.hotel_warehouse,
-            },
-        )
-
-    if getattr(settings, "default_room_item", None) and res.nightly_rate and res.nights:
-        si.append(
+    if flt(res.nightly_rate) and res.nights:
+        if not settings.default_room_item:
+            frappe.throw(_("Configure the room-night service item in Hotel Settings."))
+        invoice.append(
             "items",
             {
                 "item_code": settings.default_room_item,
                 "description": _("Room Nights for {0}").format(res.name),
                 "qty": res.nights,
                 "rate": res.nightly_rate,
+            },
+        )
+
+    for charge in res.get("reservation_charge"):
+        invoice.append(
+            "items",
+            {
+                "item_code": charge.item_code,
+                "description": charge.description,
+                "qty": charge.qty,
+                "rate": charge.rate,
                 "warehouse": settings.hotel_warehouse,
             },
         )
 
-    si.insert()
-    return si.name
-
-
-# ---------- Nightly Posting ----------
-def post_nightly_charges():
-    settings = frappe.get_single("Hotel Settings")
-    if not getattr(settings, "default_room_item", None):
-        return
-    for r in frappe.get_all(
-        "Reservation",
-        filters={"status": "Checked-in", "docstatus": 1},
-        fields=["name", "nightly_rate"],
-    ):
-        res = frappe.get_doc("Reservation", r.name)
-        res.append(
-            "reservation_charge",
-            {
-                "item_code": settings.default_room_item,
-                "description": _("Room Night"),
-                "qty": 1,
-                "rate": res.nightly_rate,
-                "amount": res.nightly_rate,
-            },
-        )
-        res.flags.ignore_validate_update_after_submit = True
-        res.save()
+    if not invoice.items:
+        frappe.throw(_("There are no charges to invoice."))
+    return invoice.insert().name
 
 
 # ---------- Allotment Release ----------
 def release_allotments():
     """Release allotment rooms past release period back to Available."""
+    if not frappe.get_meta("Reservation").has_field("custom_contract"):
+        return
     today = getdate(nowdate())
 
     contracts = frappe.get_all(
@@ -124,24 +118,18 @@ def release_allotments():
         reservations = frappe.get_all(
             "Reservation",
             filters={
-                "contract": c["name"],
+                "custom_contract": c["name"],
                 "status": "Confirmed",
+                "docstatus": 1,
                 "check_in_date": [">=", today],
             },
-            fields=["name", "room"],
+            fields=["name"],
         )
 
         for r in reservations:
-            frappe.db.set_value("Reservation", r["name"], "status", "Released")
-            if r.get("room"):
-                set_room_fields(
-                    r["room"],
-                    {
-                        "status": "Available",
-                        "clean_status": "Clean",
-                        "last_housekeeping_update": now_datetime(),
-                    },
-                )
+            res = frappe.get_doc("Reservation", r.name, for_update=True)
+            if res.status == "Confirmed" and res.docstatus == 1:
+                apply_workflow(res.as_dict(), "Reject")
 
 
 # ---------- Auto Expire Hotel Contracts ----------

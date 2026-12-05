@@ -109,6 +109,10 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "role": "Front Desk",
+   "read": 1
   }
  ],
  "row_format": "Dynamic",

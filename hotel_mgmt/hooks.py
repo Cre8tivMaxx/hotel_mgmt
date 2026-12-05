@@ -14,36 +14,17 @@ app_license = "mit"
 
 required_apps = ["erpnext"]
 
-# Fixtures (exported data you want to keep in Git)
+# Operational records and workspaces are not imported as fixtures.
 fixtures = [
     "Custom Field",
     "Property Setter",
-    "Workspace",
     "Workflow",
     "Client Script",
-    "Room Feature",
-    "Room",
-    "Reservation",
-    "Housekeeping",
-    "Room Status Log",
-    "Company Profile",
-    "Hotel Contract",
-    "Hotel Manual",
-    "Room Type",
-    "Guest Profile",
-    "Rate Code",
-    "Rate Plan Detail",
-    "Meal Plan",
-    "Rate Detail",
-    "Group Profile",
-    "Rooming List",
-    "Travel Agent Profile",
-    "Guest Preference Item",
-    "Restaurant Order",
-    "Restaurant Table",
-    "Housekeeping Task",
-    "Hotel Settings",
 ]
+
+before_install = "hotel_mgmt.setup.ensure_workflow_dependencies"
+before_migrate = "hotel_mgmt.setup.ensure_workflow_dependencies"
+after_migrate = "hotel_mgmt.setup.migrate_reservations"
 
 # Doc Events (Reservation & Housekeeping use controller methods directly)
 doc_events = {

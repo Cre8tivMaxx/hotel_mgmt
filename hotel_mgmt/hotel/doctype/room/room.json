@@ -57,9 +57,9 @@
   },
   {
    "fieldname": "room_number",
-   "fieldtype": "Select",
+   "fieldtype": "Data",
    "label": "Room Number",
-   "options": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20"
+   "reqd": 1
   },
   {
    "fieldname": "column_break_fzao",
@@ -70,7 +70,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "\nAvailable\nOccupied\nInspected\nPickup\nOut of Service\nOut of Order\nReserved"
+   "options": "\nAvailable\nOccupied\nInspected\nPickup\nOut of Service\nOut of Order\nReserved\nDirty"
   },
   {
    "fieldname": "column_break_vmel",
@@ -94,7 +94,8 @@
    "fieldname": "room_type",
    "fieldtype": "Link",
    "label": "Room Type",
-   "options": "Room Type"
+   "options": "Room Type",
+   "reqd": 1
   },
   {
    "fieldname": "floor",
@@ -253,6 +254,11 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "role": "Front Desk",
+   "read": 1,
+   "report": 1
   }
  ],
  "route": "room",

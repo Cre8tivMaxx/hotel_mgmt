@@ -108,12 +108,17 @@
   {
    "fieldname": "check_in_date",
    "fieldtype": "Date",
-   "label": "Check in Date"
+   "label": "Check in Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_standard_filter": 1
   },
   {
    "fieldname": "check_out_date",
    "fieldtype": "Date",
-   "label": "Check out Date"
+   "label": "Check out Date",
+   "reqd": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "column_break_fwbz",
@@ -139,7 +144,11 @@
    "fieldname": "room",
    "fieldtype": "Link",
    "label": "Room",
-   "options": "Room"
+   "options": "Room",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
   },
   {
    "fieldname": "nightly_rate",
@@ -149,8 +158,9 @@
   {
    "fieldname": "total_amount",
    "fieldtype": "Currency",
-   "label": "Total Amount",
-   "read_only": 1
+   "label": "Estimated Total Before Tax",
+   "read_only": 1,
+   "allow_on_submit": 1
   },
   {
    "allow_on_submit": 1,
@@ -158,8 +168,10 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "\nDraft\nConfirmed\nChecked-in\nChecked-out\nCancelled",
-   "read_only": 1
+   "options": "\nDraft\nPending\nConfirmed\nChecked-in\nChecked-out\nCancelled\nReleased\nRejected\nChecked In\nChecked Out\nCheck in\nCheck out",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "profiles_section",
@@ -261,11 +273,26 @@
    "role": "System Manager",
    "share": 1,
    "submit": 1,
-   "write": 1
+   "write": 1,
+   "cancel": 1
+  },
+  {
+   "role": "Front Desk",
+   "create": 1,
+   "read": 1,
+   "write": 1,
+   "submit": 1,
+   "cancel": 1,
+   "report": 1,
+   "print": 1
   }
  ],
  "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "autoname": "format:RES-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "title_field": "primary_guest",
+ "track_changes": 1
 }
