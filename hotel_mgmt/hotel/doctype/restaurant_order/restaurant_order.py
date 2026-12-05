@@ -12,6 +12,7 @@ from hotel_mgmt.utils import get_reservation_invoice
 
 class RestaurantOrder(Document):
     def validate(self):
+        self.service_type = self.service_type or "Restaurant"
         reservation = self._get_reservation()
         self.guest_name = reservation.primary_guest or reservation.guest_profile or reservation.customer
         self._validate_items()
@@ -20,15 +21,16 @@ class RestaurantOrder(Document):
         reservation = self._get_reservation(for_update=True)
         self._validate_stay(reservation)
         if any(row.restaurant_order == self.name for row in reservation.reservation_charge):
-            frappe.throw(_("This restaurant order is already on the reservation."))
+            frappe.throw(_("This room service order is already on the reservation."))
 
+        order_type = _("Restaurant Order") if self.service_type == "Restaurant" else _(self.service_type)
         for item in self.items:
             description = item.description or item.item_code
             reservation.append(
                 "reservation_charge",
                 {
                     "item_code": item.item_code,
-                    "description": _("{0} (Restaurant Order {1})").format(description, self.name),
+                    "description": _("{0} ({1} {2})").format(description, order_type, self.name),
                     "qty": item.qty,
                     "rate": item.rate,
                     "restaurant_order": self.name,
@@ -39,7 +41,7 @@ class RestaurantOrder(Document):
 
     def before_update_after_submit(self):
         if self.reservation:
-            frappe.throw(_("Cancel and amend the restaurant order to change its charges."))
+            frappe.throw(_("Cancel and amend the room service order to change its charges."))
 
     def on_cancel(self):
         if not self.reservation:
@@ -66,18 +68,18 @@ class RestaurantOrder(Document):
 
     def _validate_stay(self, reservation):
         if reservation.docstatus != 1 or reservation_status(reservation) != "Checked-in":
-            frappe.throw(_("Restaurant charges require a checked-in reservation."))
+            frappe.throw(_("Room service charges require a checked-in reservation."))
         today = getdate(nowdate())
         if not (
             reservation.check_in_date
             and reservation.check_out_date
             and getdate(reservation.check_in_date) <= today <= getdate(reservation.check_out_date)
         ):
-            frappe.throw(_("Check the dates of this stay before adding restaurant charges."))
+            frappe.throw(_("Check the dates of this stay before adding room service charges."))
 
     def _validate_items(self):
         if not self.items:
-            frappe.throw(_("Add at least one restaurant service."))
+            frappe.throw(_("Add at least one room service."))
 
         for row in self.items:
             if not row.item_code:

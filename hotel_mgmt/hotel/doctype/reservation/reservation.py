@@ -31,7 +31,7 @@ def reservation_status(doc):
 class Reservation(Document):
     def validate(self):
         if self._charge_details(restaurant_orders_only=True):
-            frappe.throw(_("Use Restaurant Order to add restaurant charges to a reservation."))
+            frappe.throw(_("Use a Room Service Order to add service charges to a reservation."))
         if self.docstatus == 1:
             self.status = WORKFLOW_STATUSES.get(self.workflow_state, "Confirmed")
         self._validate_stay()
@@ -51,7 +51,7 @@ class Reservation(Document):
             self.flags.restaurant_charge_sync is not RESTAURANT_CHARGE_SYNC
             and self._charge_details(restaurant_orders_only=True) != old._charge_details(restaurant_orders_only=True)
         ):
-            frappe.throw(_("Change restaurant charges on their Restaurant Order."))
+            frappe.throw(_("Change the service charges on their Room Service Order."))
         if self._charge_details() != old._charge_details() and get_reservation_invoice(self.name, for_update=True):
             frappe.throw(_("Cancel or delete the existing invoice before changing the reservation charges."))
         self._calculate_totals()

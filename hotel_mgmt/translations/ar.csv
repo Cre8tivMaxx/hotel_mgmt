@@ -27,13 +27,21 @@ No rooms match these filters.,لا توجد غرف مطابقة لهذه الف�
 Standard table,الجدول القياسي
 Occupancy now,نسبة الإشغال الآن
 Charge to Room,تحميل على الغرفة
-Restaurant Services,خدمات المطعم
+Room Services,خدمات الغرفة
 Total Before Tax,الإجمالي قبل الضريبة
-Use Restaurant Order to add restaurant charges to a reservation.,أضف رسوم المطعم إلى الحجز من طلب المطعم.
-Change restaurant charges on their Restaurant Order.,عدّل رسوم المطعم من طلب المطعم المرتبط بها.
+Use a Room Service Order to add service charges to a reservation.,أضف الرسوم إلى الحجز من طلب خدمة الغرفة.
+Change the service charges on their Room Service Order.,عدّل الرسوم من طلب خدمة الغرفة المرتبط بها.
 Finish the current POS sale or clear its cart before opening a room charge.,أكمل عملية البيع الحالية أو أفرغ السلة قبل تحميل خدمة على الغرفة.
-Restaurant charges require a checked-in reservation.,يلزم تسجيل دخول النزيل قبل تحميل خدمة مطعم على الغرفة.
+Room service charges require a checked-in reservation.,يلزم تسجيل دخول النزيل قبل تحميل خدمة على الغرفة.
 Select the room and its reservation.,حدد الغرفة وحجزها.
 The reservation belongs to a different room.,الحجز يخص غرفة أخرى.
 Cancel or delete the checkout invoice before cancelling this order.,ألغِ فاتورة المغادرة أو احذف مسودتها قبل إلغاء هذا الطلب.
-Check the dates of this stay before adding restaurant charges.,راجع تواريخ الإقامة قبل إضافة رسوم المطعم.
+Check the dates of this stay before adding room service charges.,راجع تواريخ الإقامة قبل إضافة رسوم الخدمة.
+Hotel Service Type,نوع الخدمة الفندقية
+Room Service Order,طلب خدمة الغرفة
+Restaurant,المطعم
+Laundry,الغسيل
+Entertainment,الترفيه
+Add at least one room service.,أضف خدمة واحدة على الأقل.
+This room service order is already on the reservation.,طلب الخدمة مضاف إلى الحجز مسبقًا.
+Cancel and amend the room service order to change its charges.,ألغِ طلب خدمة الغرفة وعدّله لتغيير رسومه.

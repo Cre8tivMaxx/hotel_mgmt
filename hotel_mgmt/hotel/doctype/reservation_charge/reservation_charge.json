@@ -57,7 +57,7 @@
   {
    "fieldname": "restaurant_order",
    "fieldtype": "Link",
-   "label": "Restaurant Order",
+   "label": "Room Service Order",
    "options": "Restaurant Order",
    "read_only": 1,
    "no_copy": 1,
