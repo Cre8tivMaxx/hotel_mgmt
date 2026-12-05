@@ -1,0 +1,348 @@
+.hotel-availability-enabled > :not(.hotel-availability) {
+    display: none !important;
+}
+
+.hotel-availability {
+    --board-surface: #fff;
+    --board-canvas: #f5f7fb;
+    --board-ink: #15233a;
+    --board-muted: #52627a;
+    --board-border: #e1e7f0;
+    --board-accent: #096b73;
+    padding: 18px;
+    border-radius: 18px;
+    background: var(--board-canvas);
+    color: var(--board-ink);
+}
+
+.hotel-availability :is(a, button, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--board-accent);
+    outline-offset: 2px;
+}
+
+.hotel-availability [data-tone="ready"],
+.hotel-availability [data-tone="available"],
+.hotel-availability button[data-status="ready"] {
+    --tone-bg: #e4f5ee;
+    --tone-ink: #146145;
+}
+
+.hotel-availability [data-tone="occupied"],
+.hotel-availability [data-tone="booked"],
+.hotel-availability button[data-status="occupied"] {
+    --tone-bg: #eae8ff;
+    --tone-ink: #483aaa;
+}
+
+.hotel-availability [data-tone="cleaning"],
+.hotel-availability button[data-status="cleaning"] {
+    --tone-bg: #fff1d5;
+    --tone-ink: #825100;
+}
+
+.hotel-availability [data-tone="overdue"],
+.hotel-availability button[data-status="overdue"] {
+    --tone-bg: #fde9e6;
+    --tone-ink: #982b23;
+}
+
+.hotel-availability [data-tone="blocked"],
+.hotel-availability button[data-status="blocked"] {
+    --tone-bg: #e9edf4;
+    --tone-ink: #455774;
+}
+
+.hotel-availability__hero,
+.hotel-availability__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+}
+
+.hotel-availability__hero {
+    padding: 25px 26px;
+    border-radius: 14px;
+    background: linear-gradient(112deg, #111f39, #173754 67%, #07585c);
+    color: #fff;
+}
+
+.hotel-availability__hero h2,
+.hotel-availability__section h3 {
+    margin: 0;
+    font-weight: 700;
+    color: inherit;
+}
+
+.hotel-availability__hero h2 {
+    font-size: clamp(23px, 2.5vw, 32px);
+}
+
+.hotel-availability__hero p {
+    margin: 7px 0 0;
+    color: #cbdcea;
+}
+
+.hotel-availability__hero nav,
+.hotel-availability__tools,
+.hotel-availability__period,
+.hotel-availability__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.hotel-availability__hero a {
+    padding: 8px 12px;
+    border: 1px solid #8eabb9;
+    border-radius: 9px;
+    color: #fff;
+}
+
+.hotel-availability__hero a:hover {
+    background: #ffffff25;
+}
+
+.hotel-availability__summary {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.hotel-availability__summary button {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 7px;
+    min-height: 83px;
+    padding: 13px;
+    border: 1px solid var(--board-border);
+    border-inline-start: 4px solid var(--tone-ink, var(--board-accent));
+    border-radius: 11px;
+    background: var(--tone-bg, var(--board-surface));
+    color: var(--tone-ink, var(--board-ink));
+    text-align: start;
+    line-height: 1.3;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hotel-availability__summary button:hover,
+.hotel-availability__summary button[aria-pressed="true"] {
+    border-color: var(--tone-ink, var(--board-accent));
+    box-shadow: 0 0 0 1px var(--tone-ink, var(--board-accent));
+}
+
+.hotel-availability__summary strong {
+    font-size: 26px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.hotel-availability__panel {
+    overflow: hidden;
+    border: 1px solid var(--board-border);
+    border-radius: 13px;
+    background: var(--board-surface);
+}
+
+.hotel-availability__toolbar {
+    padding: 15px 17px 10px;
+}
+
+.hotel-availability__section h3 {
+    font-size: 17px;
+}
+
+.hotel-availability__section span {
+    font-size: 12px;
+    color: var(--board-muted);
+}
+
+.hotel-availability__tools input,
+.hotel-availability__tools button {
+    min-height: 34px;
+    padding: 5px 9px;
+    border: 1px solid var(--board-border);
+    border-radius: 7px;
+    background: var(--board-surface);
+    color: var(--board-ink);
+}
+
+.hotel-availability__tools input {
+    width: min(190px, 100%);
+}
+
+.hotel-availability__tools button:hover {
+    background: var(--board-canvas);
+}
+
+.hotel-availability__period button[data-period="previous"],
+.hotel-availability__period button[data-period="next"] {
+    min-width: 34px;
+    font-size: 18px;
+    line-height: 1;
+}
+
+[dir="rtl"] .hotel-availability__period button span {
+    display: inline-block;
+    transform: scaleX(-1);
+}
+
+.hotel-availability__legend {
+    gap: 8px 14px;
+    padding: 0 17px 13px;
+    font-size: 12px;
+}
+
+.hotel-availability__key,
+.hotel-availability__state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hotel-availability__key::before,
+.hotel-availability__state::before {
+    flex: 0 0 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tone-ink, var(--board-muted));
+    content: "";
+}
+
+.hotel-availability__scroll {
+    max-height: min(67vh, 700px);
+    overflow: auto;
+    border-top: 1px solid var(--board-border);
+}
+
+.hotel-availability__scroll table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+
+.hotel-availability__scroll :is(th, td) {
+    padding: 8px;
+    border-bottom: 1px solid var(--board-border);
+    vertical-align: middle;
+    text-align: center;
+}
+
+.hotel-availability__scroll thead th {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0;
+    min-width: 92px;
+    background: #f1f5fa;
+    white-space: nowrap;
+}
+
+.hotel-availability__scroll thead small {
+    display: block;
+    color: var(--board-accent);
+    font-weight: 700;
+}
+
+.hotel-availability__scroll [data-today] {
+    background: #eef7f9;
+}
+
+.hotel-availability__scroll .hotel-availability__room {
+    position: sticky;
+    z-index: 1;
+    inset-inline-start: 0;
+    min-width: 155px;
+    max-width: 180px;
+    padding-inline: 15px;
+    border-inline-end: 1px solid var(--board-border);
+    background: var(--board-surface);
+    text-align: start;
+}
+
+.hotel-availability__scroll thead .hotel-availability__room {
+    z-index: 3;
+    background: #f1f5fa;
+}
+
+.hotel-availability__room a {
+    display: block;
+    color: var(--board-accent);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.hotel-availability__room a:hover {
+    text-decoration: underline;
+}
+
+.hotel-availability__room > span {
+    display: block;
+    overflow: hidden;
+    color: var(--board-muted);
+    font-size: 11px;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hotel-availability__now {
+    min-width: 133px;
+}
+
+.hotel-availability__state,
+.hotel-availability__night {
+    padding: 5px 7px;
+    border-radius: 6px;
+    background: var(--tone-bg, var(--board-canvas));
+    color: var(--tone-ink, var(--board-muted));
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.hotel-availability__night {
+    display: block;
+    min-width: 77px;
+}
+
+.hotel-availability__scroll td.hotel-availability__empty {
+    padding: 24px;
+    color: var(--board-muted);
+    text-align: start;
+}
+
+@media (max-width: 1040px) {
+    .hotel-availability__summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .hotel-availability {
+        padding: 9px;
+    }
+
+    .hotel-availability__hero {
+        padding: 17px;
+    }
+
+    .hotel-availability__summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hotel-availability__scroll .hotel-availability__room {
+        min-width: 118px;
+        max-width: 134px;
+        padding-inline: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hotel-availability__summary button {
+        transition: none;
+    }
+}
