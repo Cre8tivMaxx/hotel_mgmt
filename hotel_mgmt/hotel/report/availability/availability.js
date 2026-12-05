@@ -69,7 +69,8 @@
 
         const occupied = totals.occupied + totals.overdue;
         const inService = occupied + totals.ready + totals.cleaning;
-        const occupancy = inService ? percent.format(occupied / inService) : "—";
+        const occupancyRatio = inService ? occupied / inService : 0;
+        const occupancy = inService ? percent.format(occupancyRatio) : "—";
         const occupancyDetail = inService
             ? __("{0} occupied of {1} rooms in service", [count(occupied), count(inService)])
             : __("No rooms in service");
@@ -85,9 +86,15 @@
 					<p dir="auto">${label(__("Room availability · {0}", [range]))}</p>
 				</div>
 				<div class="hotel-availability__occupancy" aria-live="polite">
-					<span>${label(__("Occupancy now"))}</span>
-					<strong><bdi>${label(occupancy)}</bdi></strong>
-					<small>${label(occupancyDetail)}</small>
+					<div class="hotel-availability__occupancy-caption">
+						<span>${label(__("Occupancy now"))}</span>
+						<small>${label(occupancyDetail)}</small>
+					</div>
+					<strong class="hotel-availability__occupancy-ring" style="--occupancy-fill: ${
+                        occupancyRatio * 100
+                    }%">
+						<bdi>${label(occupancy)}</bdi>
+					</strong>
 				</div>
 				<nav aria-label="${label(__("Hotel records"))}">
 					<a href="/app/reservation">${label(__("Reservations"))}</a>
