@@ -59,7 +59,9 @@ class CompanyProfile(Document):
 
         for name in dict.fromkeys(address_ids):
             address = frappe.get_doc("Address", name)
-            if not any(row.link_doctype == "Customer" and row.link_name == customer.name for row in address.links):
+            if not any(
+                row.link_doctype == "Customer" and row.link_name == customer.name for row in address.links
+            ):
                 address.append("links", {"link_doctype": "Customer", "link_name": customer.name})
                 address.save(ignore_permissions=True)
 

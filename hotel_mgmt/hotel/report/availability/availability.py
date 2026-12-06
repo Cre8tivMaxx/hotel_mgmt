@@ -20,12 +20,23 @@ def execute(filters=None):
     end = getdate(add_days(start, days))
     columns = [
         {"label": _("Room"), "fieldname": "room", "fieldtype": "Link", "options": "Room", "width": 160},
-        {"label": _("Room Type"), "fieldname": "room_type", "fieldtype": "Link", "options": "Room Type", "width": 140},
+        {
+            "label": _("Room Type"),
+            "fieldname": "room_type",
+            "fieldtype": "Link",
+            "options": "Room Type",
+            "width": 140,
+        },
         {"label": _("Room Status Now"), "fieldname": "room_status", "fieldtype": "Data", "width": 135},
         {"label": _("Cleaning Status Now"), "fieldname": "clean_status", "fieldtype": "Data", "width": 145},
     ]
     columns.extend(
-        {"label": formatdate(night, "dd MMM"), "fieldname": nightly_field(night), "fieldtype": "Data", "width": 100}
+        {
+            "label": formatdate(night, "dd MMM"),
+            "fieldname": nightly_field(night),
+            "fieldtype": "Data",
+            "width": 100,
+        }
         for night in nights
     )
 
@@ -36,7 +47,16 @@ def execute(filters=None):
     rooms = frappe.get_list(
         "Room",
         filters=room_filters,
-        fields=["name", "room_number", "room_type", "status", "clean_status", "active", "out_of_service", "out_of_order"],
+        fields=[
+            "name",
+            "room_number",
+            "room_type",
+            "status",
+            "clean_status",
+            "active",
+            "out_of_service",
+            "out_of_order",
+        ],
         order_by="building, floor, room_number, name",
         limit_page_length=0,
     )

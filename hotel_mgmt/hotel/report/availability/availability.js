@@ -46,7 +46,10 @@
         const columns = (report.raw_data?.columns || []).filter((column) =>
             /^night_\d{4}_\d{2}_\d{2}$/.test(column.fieldname)
         );
-        const rows = (report.raw_data?.result || []).map((room) => ({ ...room, code: roomCode(room) }));
+        const rows = (report.raw_data?.result || []).map((room) => ({
+            ...room,
+            code: roomCode(room),
+        }));
         if (!columns.length || view.standard) {
             host.classList.remove("hotel-availability-enabled");
             host.querySelector(".hotel-availability")?.remove();

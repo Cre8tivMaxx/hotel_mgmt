@@ -18,13 +18,36 @@ def ensure_workflow_dependencies():
         frappe.get_doc({"doctype": "Role", "role_name": "Front Desk"}).insert(ignore_permissions=True)
 
     for field, doctype, values in (
-        ("workflow_state_name", "Workflow State", (
-            "Pending", "Confirmed", "Checked In", "Checked Out", "Cancelled", "Rejected",
-            "Check in", "Check out", "Reviewed", "Approved",
-        )),
-        ("workflow_action_name", "Workflow Action Master", (
-            "Confirm", "Checked In", "Check in", "Check out", CANCEL_RESERVATION_ACTION, "Reject", "Review", "Approve",
-        )),
+        (
+            "workflow_state_name",
+            "Workflow State",
+            (
+                "Pending",
+                "Confirmed",
+                "Checked In",
+                "Checked Out",
+                "Cancelled",
+                "Rejected",
+                "Check in",
+                "Check out",
+                "Reviewed",
+                "Approved",
+            ),
+        ),
+        (
+            "workflow_action_name",
+            "Workflow Action Master",
+            (
+                "Confirm",
+                "Checked In",
+                "Check in",
+                "Check out",
+                CANCEL_RESERVATION_ACTION,
+                "Reject",
+                "Review",
+                "Approve",
+            ),
+        ),
     ):
         for value in values:
             if not frappe.db.exists(doctype, value):
@@ -56,7 +79,15 @@ def migrate_reservations():
             status = WORKFLOW_STATUSES.get(row.workflow_state, row.status)
             if status in ("Draft", None, ""):
                 status = "Confirmed" if row.docstatus == 1 else "Draft"
-        if status in states_by_status and (status != row.status or states_by_status[status] != row.workflow_state):
-            frappe.db.set_value("Reservation", row.name, {
-                "status": status, "workflow_state": states_by_status[status],
-            }, update_modified=False)
+        if status in states_by_status and (
+            status != row.status or states_by_status[status] != row.workflow_state
+        ):
+            frappe.db.set_value(
+                "Reservation",
+                row.name,
+                {
+                    "status": status,
+                    "workflow_state": states_by_status[status],
+                },
+                update_modified=False,
+            )

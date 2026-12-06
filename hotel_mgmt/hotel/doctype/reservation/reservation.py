@@ -47,12 +47,13 @@ class Reservation(Document):
             if (old_status, self.status) not in (("Confirmed", "Checked-in"), ("Checked-in", "Checked-out")):
                 frappe.throw(_("This change of reservation status is not allowed."))
             self._validate_room()
-        if (
-            self.flags.restaurant_charge_sync is not RESTAURANT_CHARGE_SYNC
-            and self._charge_details(restaurant_orders_only=True) != old._charge_details(restaurant_orders_only=True)
-        ):
+        if self.flags.restaurant_charge_sync is not RESTAURANT_CHARGE_SYNC and self._charge_details(
+            restaurant_orders_only=True
+        ) != old._charge_details(restaurant_orders_only=True):
             frappe.throw(_("Change the service charges on their Room Service Order."))
-        if self._charge_details() != old._charge_details() and get_reservation_invoice(self.name, for_update=True):
+        if self._charge_details() != old._charge_details() and get_reservation_invoice(
+            self.name, for_update=True
+        ):
             frappe.throw(_("Cancel or delete the existing invoice before changing the reservation charges."))
         self._calculate_totals()
 
@@ -110,10 +111,17 @@ class Reservation(Document):
         )
 
     def _validate_room(self):
-        room = frappe.db.get_value(
-            "Room", self.room, ["name", "active", "status", "clean_status", "out_of_order", "out_of_service"],
-            as_dict=True, for_update=True,
-        ) if self.room else None
+        room = (
+            frappe.db.get_value(
+                "Room",
+                self.room,
+                ["name", "active", "status", "clean_status", "out_of_order", "out_of_service"],
+                as_dict=True,
+                for_update=True,
+            )
+            if self.room
+            else None
+        )
         if not room:
             frappe.throw(_("Assign a room before confirming a reservation."))
 
@@ -146,7 +154,12 @@ class Reservation(Document):
         if self.status == "Checked-in":
             set_room_fields(self.room, {"status": "Occupied", "last_housekeeping_update": now_datetime()})
         elif self.status == "Checked-out":
-            set_room_fields(self.room, {
-                "status": "Dirty", "clean_status": "Dirty", "last_housekeeping_update": now_datetime(),
-            })
+            set_room_fields(
+                self.room,
+                {
+                    "status": "Dirty",
+                    "clean_status": "Dirty",
+                    "last_housekeeping_update": now_datetime(),
+                },
+            )
             create_housekeeping(self.room)

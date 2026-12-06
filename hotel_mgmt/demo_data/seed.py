@@ -33,7 +33,9 @@ def run():
         if not (settings.hotel_company and settings.default_room_item):
             frappe.throw(_("Configure the hotel company and room-night item first."))
         if get_workflow_name("Reservation") != "Reservation":
-            frappe.throw(_("Enable the standard Reservation workflow before loading the hotel demonstration."))
+            frappe.throw(
+                _("Enable the standard Reservation workflow before loading the hotel demonstration.")
+            )
         defaults = _customer_defaults(settings.walk_in_customer)
 
         asset_directory = Path(frappe.get_app_path("hotel_mgmt", "public", "images", "hotel-demo"))
@@ -41,8 +43,10 @@ def run():
             frappe.throw(_("The demonstration guest portraits are missing from the app."))
 
         template = frappe.db.get_value(
-            "Room", {"active": 1, "room_number": ["not like", f"{DEMO_PREFIX}-%"]},
-            ["room_type", "image"], as_dict=True,
+            "Room",
+            {"active": 1, "room_number": ["not like", f"{DEMO_PREFIX}-%"]},
+            ["room_type", "image"],
+            as_dict=True,
         )
         if not template or not template.room_type:
             frappe.throw(_("Create an active room with a room type before loading the hotel demonstration."))
@@ -53,14 +57,16 @@ def run():
             room = _get_room(number, template)
             customer = _get_customer(number, guest, portrait, defaults)
             reservation = _get_reservation(room, customer, guest, today, offset, nights, rate, target)
-            results.append({
-                "guest": guest,
-                "customer": customer,
-                "room": room,
-                "reservation": reservation.name,
-                "status": reservation.status,
-                "invoice": get_reservation_invoice(reservation.name),
-            })
+            results.append(
+                {
+                    "guest": guest,
+                    "customer": customer,
+                    "room": room,
+                    "reservation": reservation.name,
+                    "status": reservation.status,
+                    "invoice": get_reservation_invoice(reservation.name),
+                }
+            )
 
         # Commit while the lock is still held, so a concurrent invocation sees all records.
         frappe.db.commit()
@@ -75,29 +81,41 @@ def _get_room(number, template):
             frappe.throw(_("Room number {0} is already in use.").format(room_number))
         return room.name
 
-    return frappe.get_doc({
-        "doctype": "Room",
-        "room_number": room_number,
-        "room_type": template.room_type,
-        "building": "A",
-        "floor": "1",
-        "description": DEMO_ROOM_DESCRIPTION,
-        "image": template.image,
-        "active": 1,
-        "status": "Available",
-        "clean_status": "Clean",
-    }).insert().name
+    return (
+        frappe.get_doc(
+            {
+                "doctype": "Room",
+                "room_number": room_number,
+                "room_type": template.room_type,
+                "building": "A",
+                "floor": "1",
+                "description": DEMO_ROOM_DESCRIPTION,
+                "image": template.image,
+                "active": 1,
+                "status": "Available",
+                "clean_status": "Clean",
+            }
+        )
+        .insert()
+        .name
+    )
 
 
 def _customer_defaults(walk_in_customer):
     walk_in = (
         frappe.db.get_value(
-            "Customer", walk_in_customer, ["customer_group", "territory"], as_dict=True,
-        ) if walk_in_customer else None
+            "Customer",
+            walk_in_customer,
+            ["customer_group", "territory"],
+            as_dict=True,
+        )
+        if walk_in_customer
+        else None
     ) or {}
     selling = frappe.get_single("Selling Settings")
     return {
-        fieldname: walk_in.get(fieldname) or selling.get(fieldname)
+        fieldname: walk_in.get(fieldname)
+        or selling.get(fieldname)
         or frappe.db.get_value(doctype, {"is_group": 0}, "name", order_by="name asc")
         for fieldname, doctype in (
             ("customer_group", "Customer Group"),
@@ -112,15 +130,21 @@ def _get_customer(number, guest, portrait, defaults):
     if existing:
         return existing
 
-    return frappe.get_doc({
-        "doctype": "Customer",
-        "customer_name": display_name,
-        # The app derives Customer Name from its guest name fields during validation.
-        "custom_first_name": display_name,
-        "customer_type": "Individual",
-        **defaults,
-        "image": f"/assets/hotel_mgmt/images/hotel-demo/{portrait}",
-    }).insert().name
+    return (
+        frappe.get_doc(
+            {
+                "doctype": "Customer",
+                "customer_name": display_name,
+                # The app derives Customer Name from its guest name fields during validation.
+                "custom_first_name": display_name,
+                "customer_type": "Individual",
+                **defaults,
+                "image": f"/assets/hotel_mgmt/images/hotel-demo/{portrait}",
+            }
+        )
+        .insert()
+        .name
+    )
 
 
 def _get_reservation(room, customer, guest, today, offset, nights, rate, target):
@@ -129,15 +153,17 @@ def _get_reservation(room, customer, guest, today, offset, nights, rate, target)
         return frappe.get_doc("Reservation", existing)
 
     arrival = add_days(today, offset)
-    reservation = frappe.get_doc({
-        "doctype": "Reservation",
-        "primary_guest": guest,
-        "customer": customer,
-        "room": room,
-        "check_in_date": arrival,
-        "check_out_date": add_days(arrival, nights),
-        "nightly_rate": rate,
-    }).insert()
+    reservation = frappe.get_doc(
+        {
+            "doctype": "Reservation",
+            "primary_guest": guest,
+            "customer": customer,
+            "room": room,
+            "check_in_date": arrival,
+            "check_out_date": add_days(arrival, nights),
+            "nightly_rate": rate,
+        }
+    ).insert()
 
     if target != "Draft":
         apply_workflow(reservation.as_dict(), "Confirm")

@@ -16,8 +16,11 @@ class Housekeeping(Document):
             frappe.throw(_("Select the room and its condition after cleaning."))
 
         room = frappe.db.get_value(
-            "Room", self.room_number, ["active", "status", "clean_status", "out_of_order", "out_of_service"],
-            as_dict=True, for_update=True,
+            "Room",
+            self.room_number,
+            ["active", "status", "clean_status", "out_of_order", "out_of_service"],
+            as_dict=True,
+            for_update=True,
         )
         fields = {"clean_status": self.return_status, "last_housekeeping_update": now_datetime()}
         if not room_is_blocked(room):
