@@ -112,7 +112,8 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true
-          bench --site test_site execute frappe.client.insert --kwargs '{"doc":{"doctype":"Department","department_name":"All Departments","is_group": 1}}'
+          bench --site test_site execute frappe.desk.page.setup_wizard.setup_wizard.make_records --args '[[{"doctype":"Department","department_name":"All Departments","is_group":1,"parent_department":""}]]'
+          bench --site test_site execute frappe.client.get --args '["Department","All Departments"]'
           bench --site test_site execute frappe.test_runner.make_test_records --args '["Company"]' --kwargs '{"commit": True}'
           bench --site test_site execute frappe.defaults.set_global_default --args '["company","_Test Company"]'
           bench --site test_site run-tests --app hotel_mgmt --verbose
