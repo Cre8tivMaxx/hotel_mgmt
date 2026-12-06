@@ -30,7 +30,8 @@ def occupied_periods(rooms, start, end, exclude="", *, for_update=False):
           )
           AND check_in_date < %(end)s AND check_out_date > %(start)s
         ORDER BY check_in_date, name
-        """ + (" FOR UPDATE" if for_update else ""),
+        """
+        + (" FOR UPDATE" if for_update else ""),
         {
             "rooms": tuple(rooms),
             "exclude": exclude,
@@ -43,15 +44,18 @@ def occupied_periods(rooms, start, end, exclude="", *, for_update=False):
 
 
 def has_in_house_guest(room, exclude="", *, for_update=False):
-    return bool(frappe.db.sql(
-        """
+    return bool(
+        frappe.db.sql(
+            """
         SELECT name FROM `tabReservation`
         WHERE room = %(room)s AND docstatus = 1 AND name != %(exclude)s
           AND (status IN %(states)s OR workflow_state IN %(states)s)
         LIMIT 1
-        """ + (" FOR UPDATE" if for_update else ""),
-        {"room": room, "exclude": exclude, "states": CHECKED_IN},
-    ))
+        """
+            + (" FOR UPDATE" if for_update else ""),
+            {"room": room, "exclude": exclude, "states": CHECKED_IN},
+        )
+    )
 
 
 def overdue_rooms(rooms, today):
@@ -67,4 +71,4 @@ def overdue_rooms(rooms, today):
         """,
         {"rooms": tuple(rooms), "states": CHECKED_IN, "today": today},
     )
-    return {room for room, in records}
+    return {room for (room,) in records}
