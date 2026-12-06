@@ -116,6 +116,6 @@ jobs:
           bench --site test_site execute frappe.client.get --args '["Department","All Departments"]'
           bench --site test_site execute frappe.test_runner.make_test_records --args '["Company"]' --kwargs '{"commit": True}'
           bench --site test_site execute frappe.defaults.set_global_default --args '["company","_Test Company"]'
-          bench --site test_site run-tests --app hotel_mgmt --verbose
+          bench --site test_site run-tests --app hotel_mgmt
         env:
           TYPE: server
