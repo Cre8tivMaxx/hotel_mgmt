@@ -19,12 +19,14 @@ EVENTS = ("Create", "Modify", "Cancel")
 
 
 @frappe.whitelist(methods=["GET"])
-def is_available():
+def is_available() -> bool:
     return frappe.local.site == DEMO_SITE and {"System Manager", "Front Desk"}.issubset(frappe.get_roles())
 
 
 @frappe.whitelist(methods=["POST"])
-def apply_event(action, reference, check_in=None, check_out=None):
+def apply_event(
+    action: str, reference: str, check_in: str | None = None, check_out: str | None = None
+) -> dict[str, str]:
     if not is_available():
         frappe.throw(
             _(
@@ -37,12 +39,14 @@ def apply_event(action, reference, check_in=None, check_out=None):
     if get_workflow_name("Reservation") != "Reservation":
         frappe.throw(_("Enable the standard Reservation workflow to run the demo."))
 
-    with frappe.cache.lock("hotel_mgmt:booking_channel_demo", timeout=180, blocking_timeout=5):
-        reservation = _apply_event(action, reference, check_in, check_out)
-        result = {"reservation": reservation.name, "status": reservation_status(reservation)}
-        # Make the result visible before releasing the lock to a replay of the same event.
-        frappe.db.commit()
-        return result
+    lock = frappe.cache.lock("hotel_mgmt:booking_channel_demo", timeout=180, blocking_timeout=5)
+    if not lock.acquire():
+        frappe.throw(_("Another demo event is in progress. Try again in a moment."))
+    # Release only after the request transaction so replays see the committed state.
+    frappe.db.after_commit.add(lock.release)
+    frappe.db.after_rollback.add(lock.release)
+    reservation = _apply_event(action, reference, check_in, check_out)
+    return {"reservation": reservation.name, "status": reservation_status(reservation)}
 
 
 def _apply_event(action, reference, check_in, check_out, *, room=None):
