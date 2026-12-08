@@ -37,6 +37,12 @@ bench --site hotel execute hotel_mgmt.demo_data.seed.run
 
 The command creates four fictional customers with generated portraits and dedicated rooms numbered `HOTEL-DEMO-101` through `HOTEL-DEMO-104`. It uses the current site date to create a checked-in stay, a future confirmed reservation, a completed stay with a housekeeping task and draft invoice, and a draft reservation. Review the results in **Customer**, **Room Image View**, **Reservation**, **Availability**, and **Housekeeping**. Running the command again returns the existing records and preserves changes made during the demonstration.
 
+### Booking.com channel demo
+
+On the `hotel` test site, open the **Reservation** list with the **System Manager** and **Front Desk** roles and select **Channel Booking Demo**. The first event creates a dedicated `HOTEL-DEMO-901` room using an existing room type. Copy the **External Booking Reference** from the reservation for subsequent events.
+
+Run **Create** twice with the same reference to see a single confirmed reservation. Use **Modify** to move the same reservation to different dates, then **Cancel** to release the nights. Check the changes in **Availability**. The simulator uses fictional guest data and runs locally on the test site.
+
 ### Contributing
 
 This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:

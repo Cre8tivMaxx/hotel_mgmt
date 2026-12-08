@@ -2,60 +2,68 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
+from frappe.utils import flt
+
 
 class CompanyProfile(Document):
-
-    def after_insert(self):
-        self.sync_customer()
-
     def on_update(self):
         self.sync_customer()
 
     def sync_customer(self):
-        # Check if customer already exists
-        existing_customer = frappe.db.exists("Customer", {"customer_name": self.company_name})
-        if existing_customer:
-            customer = frappe.get_doc("Customer", existing_customer)
+        customer_id = self.erpnext_customer or frappe.db.get_value(
+            "Customer", {"customer_name": self.company_name, "customer_type": "Company"}, "name"
+        )
+        if customer_id:
+            customer = frappe.get_doc("Customer", customer_id)
         else:
             customer = frappe.new_doc("Customer")
             customer.customer_name = self.company_name
             customer.customer_type = "Company"
-            customer.customer_group = "All Customer Groups"  # adjust if needed
-            customer.territory = "All Territories"
+            selling = frappe.get_single("Selling Settings")
+            for fieldname, doctype in (("customer_group", "Customer Group"), ("territory", "Territory")):
+                customer.set(
+                    fieldname,
+                    selling.get(fieldname)
+                    or frappe.db.get_value(doctype, {"is_group": 0}, "name", order_by="name asc"),
+                )
 
-        # Sync financial info
+        # The hotel Customer validation derives its display name from these fields.
+        if not (customer.custom_first_name or customer.custom_last_name):
+            customer.custom_first_name = customer.customer_name
+
         customer.payment_terms = self.payment_terms or None
-        customer.credit_limit = self.credit_limit or 0
+        company = frappe.db.get_single_value("Hotel Settings", "hotel_company") or (
+            frappe.defaults.get_global_default("company")
+        )
+        if company:
+            limit = next((row for row in customer.credit_limits if row.company == company), None)
+            if limit:
+                limit.credit_limit = flt(self.credit_limit)
+            elif flt(self.credit_limit):
+                customer.append("credit_limits", {"company": company, "credit_limit": self.credit_limit})
+        elif flt(self.credit_limit):
+            frappe.throw(_("Set the hotel company before assigning a credit limit."))
 
-        # Sync tax info
         customer.tax_id = self.tax_id or None
-        customer.tax_category = getattr(self, "tax_category", None)
-        customer.tax_withholding_category = getattr(self, "tax_withholding_category", None)
+        customer.tax_category = self.tax_category or None
+        customer.tax_withholding_category = self.tax_withholding_category or None
 
-        # Insert or update customer
-        if existing_customer:
-            customer.save(ignore_permissions=True)
-        else:
-            customer.insert(ignore_permissions=True)
+        address_ids = [
+            row.link_name for row in self.addresses if row.link_doctype == "Address" and row.link_name
+        ]
+        if address_ids and not customer.customer_primary_address:
+            customer.customer_primary_address = address_ids[0]
+        customer.save(ignore_permissions=True)
 
-        # Link addresses
-        if hasattr(self, "addresses") and self.addresses:
-            for addr_link in self.addresses:
-                if addr_link.link_doctype == "Address" and addr_link.link_name:
-                    address_doc = frappe.get_doc("Address", addr_link.link_name)
+        for name in dict.fromkeys(address_ids):
+            address = frappe.get_doc("Address", name)
+            if not any(
+                row.link_doctype == "Customer" and row.link_name == customer.name for row in address.links
+            ):
+                address.append("links", {"link_doctype": "Customer", "link_name": customer.name})
+                address.save(ignore_permissions=True)
 
-                    # Add link to customer if not already linked
-                    if not any(l.link_doctype == "Customer" and l.link_name == customer.name for l in address_doc.links):
-                        address_doc.append("links", {
-                            "link_doctype": "Customer",
-                            "link_name": customer.name
-                        })
-                        address_doc.save(ignore_permissions=True)
-
-                    # Set first address as primary
-                    if not customer.customer_primary_address:
-                        customer.customer_primary_address = address_doc.name
-                        customer.save(ignore_permissions=True)
-
-        frappe.msgprint(f"✅ Customer <b>{customer.name}</b> created/updated and linked with addresses + tax info.")
+        if self.erpnext_customer != customer.name:
+            self.db_set("erpnext_customer", customer.name, update_modified=False)

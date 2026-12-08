@@ -19,6 +19,14 @@ frappe.ui.form.on("Reservation", {
         if (!frm.doc.workflow_state && frm.doc.status === "Checked-in") {
             add_hotel_action(frm, __("Check Out"), "check_out");
         }
+        if (frm.doc.status === "Checked-in" && frappe.model.can_create("Restaurant Order")) {
+            frm.add_custom_button(__("Charge to Room"), () => {
+                frappe.new_doc("Restaurant Order", {
+                    room: frm.doc.room,
+                    reservation: frm.doc.name,
+                });
+            });
+        }
         if (frm.doc.status === "Checked-out" && frappe.model.can_read("Sales Invoice")) {
             add_hotel_action(frm, __("Open or Create Sales Invoice"), "make_sales_invoice");
         }

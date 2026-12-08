@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
     name: Server
@@ -77,21 +77,32 @@ jobs:
             ${{ runner.os }}-yarn-
 
       - name: Install MariaDB Client
-        run: sudo apt-get install mariadb-client-10.6
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client
 
       - name: Setup
+        env:
+          MARIADB_CONTAINER: ${{ job.services.mariadb.id }}
         run: |
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
-          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
-          mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+          bench init --frappe-branch v15.108.0 --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+          docker exec "$MARIADB_CONTAINER" mariadb -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
+          docker exec "$MARIADB_CONTAINER" mariadb -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
 
       - name: Install
         working-directory: /home/runner/frappe-bench
         run: |
+          bench set-config -g redis_cache redis://127.0.0.1:13000
+          bench set-config -g redis_queue redis://127.0.0.1:11000
+          bench set-config -g redis_socketio redis://127.0.0.1:13000
+          bench get-app --branch v15.108.3 erpnext
           bench get-app hotel_mgmt $GITHUB_WORKSPACE
           bench setup requirements --dev
-          bench new-site --db-root-password root --admin-password admin test_site
+          bench new-site --db-host 127.0.0.1 --mariadb-user-host-login-scope='%' --db-root-password root --admin-password admin test_site
+          bench --site test_site execute frappe.desk.page.setup_wizard.install_fixtures.install
+          bench --site test_site install-app erpnext
+          bench --site test_site execute erpnext.setup.setup_wizard.operations.install_fixtures.install --kwargs '{"country":"Saudi Arabia"}'
           bench --site test_site install-app hotel_mgmt
           bench build
         env:
@@ -101,6 +112,10 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true
+          bench --site test_site execute frappe.desk.page.setup_wizard.setup_wizard.make_records --args '[[{"doctype":"Department","department_name":"All Departments","is_group":1,"parent_department":""}]]'
+          bench --site test_site execute frappe.client.get --args '["Department","All Departments"]'
+          bench --site test_site execute frappe.test_runner.make_test_records --args '["Company"]' --kwargs '{"commit": True}'
+          bench --site test_site execute frappe.defaults.set_global_default --args '["company","_Test Company"]'
           bench --site test_site run-tests --app hotel_mgmt
         env:
           TYPE: server

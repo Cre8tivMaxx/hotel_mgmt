@@ -11,6 +11,8 @@
   "status",
   "booking_section",
   "booking_date",
+  "booking_source",
+  "external_booking_reference",
   "column_break_wdrc",
   "customer",
   "column_break_saxp",
@@ -44,6 +46,23 @@
   "amended_from"
  ],
  "fields": [
+  {
+   "depends_on": "eval:doc.booking_source",
+   "fieldname": "booking_source",
+   "fieldtype": "Data",
+   "label": "Booking Source",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "depends_on": "eval:doc.external_booking_reference",
+   "fieldname": "external_booking_reference",
+   "fieldtype": "Data",
+   "label": "External Booking Reference",
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1
+  },
   {
    "fieldname": "charges_section",
    "fieldtype": "Section Break",
