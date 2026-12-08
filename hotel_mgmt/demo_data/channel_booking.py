@@ -39,8 +39,8 @@ def apply_event(
     if get_workflow_name("Reservation") != "Reservation":
         frappe.throw(_("Enable the standard Reservation workflow to run the demo."))
 
-    lock = frappe.cache.lock("hotel_mgmt:booking_channel_demo", timeout=180, blocking_timeout=5)
-    if not lock.acquire():
+    lock = frappe.cache.lock("hotel_mgmt:booking_channel_demo", timeout=180)
+    if not lock.acquire(blocking=False):
         frappe.throw(_("Another demo event is in progress. Try again in a moment."))
     # Release only after the request transaction so replays see the committed state.
     frappe.db.after_commit.add(lock.release)
@@ -50,7 +50,9 @@ def apply_event(
 
 
 def _apply_event(action, reference, check_in, check_out, *, room=None):
-    name = frappe.db.get_value("Reservation", {"external_booking_reference": reference}, "name")
+    name = frappe.db.get_value(
+        "Reservation", {"external_booking_reference": reference}, "name", for_update=True
+    )
     if name:
         reservation = frappe.get_doc("Reservation", name, for_update=True)
         reservation.check_permission("read")
