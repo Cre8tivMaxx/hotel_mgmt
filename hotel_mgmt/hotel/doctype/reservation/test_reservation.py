@@ -86,8 +86,13 @@ class TestChannelBookingDemo(FrappeTestCase):
     def test_create_replay_reschedule_and_cancel(self):
         suffix = frappe.generate_hash(length=8).upper()
         room_type = frappe.get_doc(
-            {"doctype": "Room Type", "base_rate": 120, "room_type_name": "Single Room"}
-        ).insert(set_name=f"Channel QA {suffix}")
+            {
+                "doctype": "Room Type",
+                "base_rate": 120,
+                "room_type_name": "Single Room",
+                "description": f"Channel QA {suffix}",
+            }
+        ).insert()
         room = frappe.get_doc(
             {
                 "doctype": "Room",
