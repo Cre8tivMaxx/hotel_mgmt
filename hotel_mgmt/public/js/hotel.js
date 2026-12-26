@@ -1,18 +1,5 @@
-frappe.ready(() => {
-    const style = document.createElement("style");
-    style.innerHTML = `
-        /* Banner في الهيدر */
-        .page-head {
-            background: url("/files/Seahotel.png") no-repeat center center;
-            background-size: cover;
-            min-height: 200px;
-            color: white;
-        }
-
-        /* باقي الصفحة يفضل أبيض */
-        body, .page-container, .layout-main-section, .desk-container {
-            background: white !important;
-        }
-    `;
-    document.head.appendChild(style);
-});
+/* Hotel Desk uses Frappe's native page header.
+ * The former global .page-head banner referenced a missing legacy customer
+ * file and clipped Workspace content. Availability styling stays scoped
+ * in availability.css; no global layout override is needed.
+ */
