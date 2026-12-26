@@ -39,7 +39,7 @@ scheduler_events = {
 }
 
 # Include JS & CSS
-app_include_js = ["public/js/guest_profile.js", "public/js/hotel.js"]
+app_include_js = ["/assets/hotel_mgmt/js/guest_profile.js", "/assets/hotel_mgmt/js/hotel.js"]
 
 app_include_css = [
     "/assets/hotel_mgmt/css/dashboard.css",
