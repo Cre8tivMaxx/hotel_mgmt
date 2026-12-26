@@ -372,3 +372,11 @@
         transition: none;
     }
 }
+
+/* Workspace headers must remain in normal document flow when the isolated
+ * Hotel desk has no rendered navigation bar. Verified with the native
+ * browser inspector; preserve all report and other page styles. */
+#page-Workspaces > .page-head {
+    position: static;
+    top: auto;
+}
